@@ -1,57 +1,47 @@
 # Redakas.SharedKernel
 
-Base types shared by Clean Architecture projects, so a fix or a new building block is made once and reaches every project through a package update.
-
-```bash
-dotnet add package Redakas.SharedKernel
-```
-
-## What's in it
+A small shared kernel for domain models: the base types an aggregate needs, its domain events
+published through [Mediator](https://github.com/martinothamar/Mediator), and an
+Ardalis.Specification read repository. It depends on `Mediator.Abstractions`,
+`Ardalis.Specification` and `Microsoft.Extensions.Logging.Abstractions`.
 
 | Type | Purpose |
 |---|---|
-| `EntityBase`, `EntityBase<TId>`, `IAggregateRoot` | Entities with an id, and the marker for aggregate roots |
-| `ValueObject` | Equality and ordering by components, for value objects that aren't records |
-| `DomainEventBase`, `IDomainEvent`, `HasDomainEventsBase`, `IHasDomainEvents` | Domain events raised by entities (`RegisterDomainEvent`) |
-| `IDomainEventHandler<T>` | A handler of one domain event (a Mediator notification handler) |
-| `IDomainEventDispatcher`, `MediatorDomainEventDispatcher` | Publishes an entity's events through Mediator after a save and clears them. Best-effort: a failing handler is logged and never fails the caller; cancellation still stops it |
-| `IRepository<T>`, `IReadRepository<T>` | Ardalis.Specification repositories over aggregate roots |
-| `UniqueConstraintViolationException`, `ConcurrencyConflictException` | Persistence failures a use case can react to, without depending on the database provider |
+| `EntityBase`, `EntityBase<TId>`, `EntityBase<T, TId>` | entities with an `int`, a struct or a strongly typed (Vogen) id, which can raise domain events |
+| `IAggregateRoot` | marks an aggregate root; repositories constrain their type to it |
+| `ValueObject` | equality and ordering by components, for value objects with several components |
+| `IDomainEvent`, `DomainEventBase` | something that happened in the domain; a Mediator `INotification` |
+| `IHasDomainEvents`, `HasDomainEventsBase` | collects an entity's events (`RegisterDomainEvent`) until they're dispatched |
+| `IDomainEventDispatcher` | the port the persistence layer calls after a save to dispatch and clear them |
+| `MediatorDomainEventDispatcher` | publishes the events through Mediator and clears them; best-effort, a failing handler is logged |
+| `IDomainEventHandler<T>` | a handler of one domain event |
+| `IReadRepository<T>` | read-only access to an aggregate, over Ardalis.Specification |
 
-It depends on [Ardalis.GuardClauses](https://github.com/ardalis/GuardClauses), [Ardalis.Specification](https://github.com/ardalis/Specification), [Mediator.Abstractions](https://github.com/martinothamar/Mediator) and `Microsoft.Extensions.Logging`. The consuming application adds Mediator's source generator and registers the dispatcher, for example `services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>()` next to an EF Core `SaveChangesInterceptor` that calls it.
+Register the dispatcher with Mediator: `services.AddScoped<IDomainEventDispatcher,
+MediatorDomainEventDispatcher>();` (Redakas.Mediator's `AddMediatorDomainEventDispatcher()` does
+it). Dispatch is best-effort: it runs after the save, so a failing handler can't undo the change.
+Work that must happen reliably needs a transactional outbox.
 
-## Changing it
+## What's not here, and where it is
 
-1. Change the code here, with tests, in a pull request into `main`. CI checks formatting (CSharpier), builds with the analyzers as errors, tests and packs.
-2. Release it by tagging the merge commit:
-   ```bash
-   git tag v1.2.0
-   git push origin v1.2.0
-   ```
-   The `Release` workflow packs that version (MinVer reads it from the tag) and pushes it, with its symbols, to nuget.org.
-3. Each project picks it up through Dependabot's weekly NuGet pull request, or at once with `dotnet add package Redakas.SharedKernel`.
+| Concern | Where |
+|---|---|
+| The timestamp and optimistic-lock markers (`IHasTimestamps`, `IHasOptimisticLock`) and the EF Core interceptors that keep them and call the dispatcher | Redakas.EntityFrameworkCore |
+| Mediator's logging and caching behaviors, and the dispatcher's registration | Redakas.Mediator |
+| The writable repository (`IRepository<T>`) | each application, which chooses how it saves |
+| Persistence exceptions (unique constraint, concurrency conflict) | each application |
+| Results | Redakas.Results |
 
-Use [semantic versioning](https://semver.org/): a breaking change to a public type is a new major version.
+**Adding a type here needs a reason that holds for every consumer:** more than one project uses
+it, and it brings no dependency beyond the three above. Otherwise it belongs in a more specific
+package or in the application.
 
-### Trying a change before releasing it
+## Upgrading from 1.x
 
-```bash
-dotnet pack src/Redakas.SharedKernel -c Release -o ~/nuget-local
-```
+1.x also held `IRepository<T>` and the persistence exceptions, and depended on Ardalis.GuardClauses
+and Microsoft.Extensions.Logging. 2.0 removes them:
 
-Then, in the consuming project, add the folder as a package source (`dotnet nuget add source ~/nuget-local --name local`) and reference the prerelease version the pack printed (untagged commits build as prereleases, such as `1.2.1-alpha.0.3`). Remove the source again before committing.
-
-## Development
-
-```bash
-dotnet tool restore
-dotnet csharpier check .
-dotnet build Redakas.SharedKernel.slnx -c Release
-dotnet test Redakas.SharedKernel.slnx -c Release
-```
-
-The .NET SDK version is pinned in `global.json`. After changing a package version, run `dotnet restore` and commit the regenerated `packages.lock.json` files.
-
-## License
-
-MIT
+- Keep `IRepository<T>` and the persistence exceptions in your application (copy them from 1.x).
+- Use Redakas.EntityFrameworkCore for `IHasTimestamps` and `IHasOptimisticLock`.
+- `ValueObject` throws `ArgumentNullException` where it used Ardalis.GuardClauses.
+- It targets `net10.0` and `net11.0`.

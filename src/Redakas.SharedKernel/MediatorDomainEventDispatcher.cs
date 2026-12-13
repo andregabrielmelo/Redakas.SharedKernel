@@ -1,4 +1,4 @@
-﻿namespace Redakas.SharedKernel;
+namespace Redakas.SharedKernel;
 
 /// <summary>
 /// Publishes domain events through Mediator. Best-effort: by the time events are dispatched the
