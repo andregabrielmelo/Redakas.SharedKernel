@@ -299,3 +299,7 @@ generated_code = true
 # Test method names may read `Subject_Behavior`, so CA1707 is off in tests.
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# CA2012: NSubstitute's `.Returns(...)` and `Received().Publish(...)` record a call on a method
+# returning a ValueTask; nothing consumes that ValueTask, so the rule doesn't apply.
+dotnet_diagnostic.CA2012.severity = none

@@ -13,27 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # TODO: pin to the workflows repository's commit SHA (with a # tag comment) once it's published.
   build:
     name: Build and test
     uses: andregabrielmelo/workflows/.github/workflows/dotnet-ci.yml@221ceb10f432da8ec12923e315a17a0912610851 # main
     with:
       solution: Redakas.SharedKernel.slnx
-
-  # The package promises to need nothing but the base class library.
-  no-dependencies:
-    name: No dependencies
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # TODO: pin to the workflows repository's commit SHA (with a # tag comment) once it's published.
-      - name: Set up .NET
-        uses: andregabrielmelo/workflows/actions/setup-dotnet@221ceb10f432da8ec12923e315a17a0912610851 # main
-
-      - name: Check the package declares no dependency
-        run: ./scripts/check-no-dependencies.sh

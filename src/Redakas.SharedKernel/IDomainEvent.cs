@@ -6,11 +6,10 @@ namespace Redakas.SharedKernel;
 /// raised it is saved (<see cref="IDomainEventDispatcher"/>).
 /// </summary>
 /// <remarks>
-/// It depends on no messaging library. A dispatcher that publishes through one, such as
-/// Redakas.Mediator's, publishes the events that also implement that library's notification
-/// contract, so each event declares it: <c>record UserRegistered(...) : DomainEventBase, INotification;</c>.
+/// It's a Mediator <see cref="INotification"/>, so <see cref="MediatorDomainEventDispatcher"/>
+/// publishes every event and an <see cref="IDomainEventHandler{T}"/> handles it.
 /// </remarks>
-public interface IDomainEvent
+public interface IDomainEvent : INotification
 {
     DateTime DateOccurred { get; }
 }

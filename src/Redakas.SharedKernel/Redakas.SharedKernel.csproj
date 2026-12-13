@@ -4,7 +4,13 @@
     <!-- x-release-please-start-version -->
     <VersionPrefix>2.0.0</VersionPrefix>
     <!-- x-release-please-end -->
-    <Description>A deliberately small shared kernel for domain models: entities, aggregate roots, value objects, domain events and the dispatcher port. No package dependencies.</Description>
-    <PackageTags>ddd;shared-kernel;domain-events;value-object;entity;aggregate</PackageTags>
+    <Description>A small shared kernel for domain models: entities, aggregate roots, value objects, domain events with their Mediator dispatcher and handler interface, and an Ardalis.Specification read repository.</Description>
+    <PackageTags>ddd;shared-kernel;domain-events;value-object;entity;aggregate;mediator;specification</PackageTags>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Ardalis.Specification" />
+    <PackageReference Include="Mediator.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
 </Project>
