@@ -1,57 +1,41 @@
 # Redakas.SharedKernel
 
-Base types shared by Clean Architecture projects, so a fix or a new building block is made once and reaches every project through a package update.
-
-```bash
-dotnet add package Redakas.SharedKernel
-```
-
-## What's in it
+A deliberately small shared kernel for domain models, with **no package dependencies**. A project
+that only wants `ValueObject` gets no messaging library, ORM or repository abstraction with it.
 
 | Type | Purpose |
 |---|---|
-| `EntityBase`, `EntityBase<TId>`, `IAggregateRoot` | Entities with an id, and the marker for aggregate roots |
-| `ValueObject` | Equality and ordering by components, for value objects that aren't records |
-| `DomainEventBase`, `IDomainEvent`, `HasDomainEventsBase`, `IHasDomainEvents` | Domain events raised by entities (`RegisterDomainEvent`) |
-| `IDomainEventHandler<T>` | A handler of one domain event (a Mediator notification handler) |
-| `IDomainEventDispatcher`, `MediatorDomainEventDispatcher` | Publishes an entity's events through Mediator after a save and clears them. Best-effort: a failing handler is logged and never fails the caller; cancellation still stops it |
-| `IRepository<T>`, `IReadRepository<T>` | Ardalis.Specification repositories over aggregate roots |
-| `UniqueConstraintViolationException`, `ConcurrencyConflictException` | Persistence failures a use case can react to, without depending on the database provider |
+| `EntityBase`, `EntityBase<TId>`, `EntityBase<T, TId>` | entities with an `int`, a struct or a strongly typed (Vogen) id, which can raise domain events |
+| `IAggregateRoot` | marks an aggregate root; repositories constrain their type to it |
+| `ValueObject` | equality and ordering by components, for value objects with several components |
+| `IDomainEvent`, `DomainEventBase` | something that happened in the domain |
+| `IHasDomainEvents`, `HasDomainEventsBase` | collects an entity's events (`RegisterDomainEvent`) until they're dispatched |
+| `IDomainEventDispatcher` | the port the persistence layer calls after a save to dispatch and clear them |
 
-It depends on [Ardalis.GuardClauses](https://github.com/ardalis/GuardClauses), [Ardalis.Specification](https://github.com/ardalis/Specification), [Mediator.Abstractions](https://github.com/martinothamar/Mediator) and `Microsoft.Extensions.Logging`. The consuming application adds Mediator's source generator and registers the dispatcher, for example `services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>()` next to an EF Core `SaveChangesInterceptor` that calls it.
+## What's not here, and where it is
 
-## Changing it
+| Concern | Where |
+|---|---|
+| Dispatching events with Mediator (`MediatorDomainEventDispatcher`, `IDomainEventHandler<T>`) | Redakas.Mediator |
+| The timestamp and optimistic-lock markers (`IHasTimestamps`, `IHasOptimisticLock`) and the EF Core interceptors that keep them and call the dispatcher | Redakas.EntityFrameworkCore |
+| Repositories (`IRepository<T>` over Ardalis.Specification) | each application: that dependency should be explicit there |
+| Persistence exceptions (unique constraint, concurrency conflict) | each application |
+| Results | Redakas.Results |
 
-1. Change the code here, with tests, in a pull request into `main`. CI checks formatting (CSharpier), builds with the analyzers as errors, tests and packs.
-2. Release it by tagging the merge commit:
-   ```bash
-   git tag v1.2.0
-   git push origin v1.2.0
-   ```
-   The `Release` workflow packs that version (MinVer reads it from the tag) and pushes it, with its symbols, to nuget.org.
-3. Each project picks it up through Dependabot's weekly NuGet pull request, or at once with `dotnet add package Redakas.SharedKernel`.
+`IDomainEvent` doesn't extend Mediator's `INotification`. An application that publishes through
+Mediator declares it on each event: `record UserRegistered(...) : DomainEventBase, INotification;`.
 
-Use [semantic versioning](https://semver.org/): a breaking change to a public type is a new major version.
+**Adding a type here needs a reason that holds for every consumer:** it has no dependencies, and
+more than one project uses it. Otherwise it belongs in a more specific package or in the
+application.
 
-### Trying a change before releasing it
+## Upgrading from 1.x
 
-```bash
-dotnet pack src/Redakas.SharedKernel -c Release -o ~/nuget-local
-```
+1.x also held the Mediator dispatcher, `IDomainEventHandler<T>`, the Ardalis.Specification
+repositories and the persistence exceptions, and depended on four packages. 2.0 removes them:
 
-Then, in the consuming project, add the folder as a package source (`dotnet nuget add source ~/nuget-local --name local`) and reference the prerelease version the pack printed (untagged commits build as prereleases, such as `1.2.1-alpha.0.3`). Remove the source again before committing.
-
-## Development
-
-```bash
-dotnet tool restore
-dotnet csharpier check .
-dotnet build Redakas.SharedKernel.slnx -c Release
-dotnet test Redakas.SharedKernel.slnx -c Release
-```
-
-The .NET SDK version is pinned in `global.json`. After changing a package version, run `dotnet restore` and commit the regenerated `packages.lock.json` files.
-
-## License
-
-MIT
+- `IDomainEvent` no longer extends `INotification`: add it to your events.
+- Use Redakas.Mediator for `MediatorDomainEventDispatcher` and `IDomainEventHandler<T>`.
+- Keep `IRepository<T>`, `IReadRepository<T>` and the persistence exceptions in your application
+  (copy them from 1.x).
+- `ValueObject` throws `ArgumentNullException` where it used Ardalis.GuardClauses.
