@@ -16,6 +16,7 @@ Ardalis.Specification repositories. It depends on `Mediator.Abstractions`,
 | `MediatorDomainEventDispatcher` | publishes the events through Mediator and clears them; best-effort, a failing handler is logged |
 | `IDomainEventHandler<T>` | a handler of one domain event |
 | `IRepository<T>`, `IReadRepository<T>` | access to an aggregate, read-write or read-only, over Ardalis.Specification |
+| `Optional<T>` | a value that may not have been given at all, unlike one given as `null`: a PATCH's fields, where one left out keeps its value and one given `null` removes it |
 
 Register the dispatcher with Mediator: `services.AddScoped<IDomainEventDispatcher,
 MediatorDomainEventDispatcher>();` (Redakas.Mediator's `AddMediatorDomainEventDispatcher()` does
