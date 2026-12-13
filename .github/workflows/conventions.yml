@@ -18,10 +18,10 @@ jobs:
   pr:
     name: PR conventions
     if: github.event_name == 'pull_request'
-    uses: andregabrielmelo/workflows/.github/workflows/pr-conventions.yml@main
+    uses: andregabrielmelo/workflows/.github/workflows/pr-conventions.yml@221ceb10f432da8ec12923e315a17a0912610851 # main
     with:
       flow: github
 
   secrets:
     name: Secret scan
-    uses: andregabrielmelo/workflows/.github/workflows/secret-scan.yml@main
+    uses: andregabrielmelo/workflows/.github/workflows/secret-scan.yml@221ceb10f432da8ec12923e315a17a0912610851 # main

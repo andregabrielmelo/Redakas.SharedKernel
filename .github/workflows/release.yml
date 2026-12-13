@@ -13,7 +13,7 @@ jobs:
   # TODO: pin to the workflows repository's commit SHA (with a # tag comment) once it's published.
   release:
     name: Release
-    uses: andregabrielmelo/workflows/.github/workflows/nuget-release.yml@main
+    uses: andregabrielmelo/workflows/.github/workflows/nuget-release.yml@221ceb10f432da8ec12923e315a17a0912610851 # main
     permissions:
       contents: write
       pull-requests: write
