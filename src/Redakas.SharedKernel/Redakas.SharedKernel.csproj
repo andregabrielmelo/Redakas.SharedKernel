@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <!-- x-release-please-start-version -->
-    <VersionPrefix>2.1.0</VersionPrefix>
+    <VersionPrefix>2.2.0</VersionPrefix>
     <!-- x-release-please-end -->
     <Description>A small shared kernel for domain models: entities, aggregate roots, value objects, domain exceptions, domain events with their Mediator dispatcher and handler interface, the Ardalis.Specification repositories, and Optional&lt;T&gt; for partial changes.</Description>
     <PackageTags>ddd;shared-kernel;domain-events;value-object;entity;aggregate;mediator;specification</PackageTags>
