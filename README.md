@@ -10,6 +10,7 @@ Ardalis.Specification repositories. It depends on `Mediator.Abstractions`,
 | `EntityBase`, `EntityBase<TId>`, `EntityBase<T, TId>` | entities with an `int`, a struct or a strongly typed (Vogen) id, which can raise domain events |
 | `IAggregateRoot` | marks an aggregate root; repositories constrain their type to it |
 | `ValueObject` | equality and ordering by components, for value objects with several components |
+| `DomainException` | base of the exceptions an aggregate throws when a business rule refuses an action, one sealed class per rule |
 | `IDomainEvent`, `DomainEventBase` | something that happened in the domain; a Mediator `INotification` |
 | `IHasDomainEvents`, `HasDomainEventsBase` | collects an entity's events (`RegisterDomainEvent`) until they're dispatched |
 | `IDomainEventDispatcher` | the port the persistence layer calls after a save to dispatch and clear them |
