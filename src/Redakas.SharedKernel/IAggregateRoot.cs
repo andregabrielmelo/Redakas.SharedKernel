@@ -1,7 +1,7 @@
-﻿namespace Redakas.SharedKernel;
+namespace Redakas.SharedKernel;
 
 /// <summary>
-/// Apply this marker interface only to aggregate root entities in your domain model
-/// Your repository implementation can use constraints to ensure it only operates on aggregate roots
+/// Marks an aggregate root. Repositories constrain their type to it, so they only load and save
+/// whole aggregates.
 /// </summary>
 public interface IAggregateRoot { }

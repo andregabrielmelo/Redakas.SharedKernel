@@ -1,32 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageId>Redakas.SharedKernel</PackageId>
-    <Authors>André Gabriel Melo</Authors>
-    <Description>Base types shared by Clean Architecture projects: entities and aggregate roots, value objects, domain events and their Mediator dispatch, Ardalis.Specification repositories, and the persistence exceptions use cases react to.</Description>
-    <PackageTags>clean-architecture;ddd;shared-kernel;domain-events;specification;mediator</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/andregabrielmelo/Redakas.SharedKernel</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/andregabrielmelo/Redakas.SharedKernel</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <!-- The version comes from the latest git tag (v1.2.3 -> 1.2.3); untagged commits build as
-         prereleases of the next patch. -->
-    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- x-release-please-start-version -->
+    <VersionPrefix>2.1.0</VersionPrefix>
+    <!-- x-release-please-end -->
+    <Description>A small shared kernel for domain models: entities, aggregate roots, value objects, domain exceptions, domain events with their Mediator dispatcher and handler interface, the Ardalis.Specification repositories, and Optional&lt;T&gt; for partial changes.</Description>
+    <PackageTags>ddd;shared-kernel;domain-events;value-object;entity;aggregate;mediator;specification</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Ardalis.GuardClauses" />
     <PackageReference Include="Ardalis.Specification" />
     <PackageReference Include="Mediator.Abstractions" />
-    <PackageReference Include="Microsoft.Extensions.Logging" />
-    <PackageReference Include="MinVer" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 </Project>

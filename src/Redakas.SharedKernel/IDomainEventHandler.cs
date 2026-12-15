@@ -1,4 +1,4 @@
-﻿namespace Redakas.SharedKernel;
+namespace Redakas.SharedKernel;
 
 public interface IDomainEventHandler<T> : INotificationHandler<T>
     where T : IDomainEvent { }
